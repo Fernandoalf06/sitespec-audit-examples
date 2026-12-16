@@ -117,3 +117,10 @@ Import [`examples/n8n-sitespec-audit-workflow.json`](examples/n8n-sitespec-audit
 - **ULTRA:** `$29 / month` — 25,000 requests/month (`120 req/min`)
 
 [Subscribe on RapidAPI Hub →](https://rapidapi.com/Fernandoalf06/api/sitespec-audit)
+---
+
+## Ecosystem: White-Label Agency Kit & Free Local CLI
+
+Want to run local zero-dependency audits offline or deliver branded client PDF reports?
+- **Free MIT Local CLI:** [SiteSpec Audit Lite](https://github.com/Fernandoalf06/sitespec-audit-lite)
+- **Pro Agency Automation Kit ($29, early-bird $19 with code EARLYAGENCY):** [SiteSpec Agency Audit Automation Kit on Gumroad](https://sitespecstudio.gumroad.com/l/sitespec-agency-audit-kit) — includes White-Label Executive HTML/PDF Report Generator, 3 importable n8n workflows, Make.com blueprint, GitHub Actions gate, obots.txt/llms.txt & security header presets, and agency delivery playbook.
