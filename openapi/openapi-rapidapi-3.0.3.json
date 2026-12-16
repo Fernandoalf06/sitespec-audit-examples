@@ -1,0 +1,228 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SiteSpec Audit API",
+    "version": "1.0.0",
+    "description": "Deterministic, SSRF-safe REST API for auditing website HTTP security headers, technical SEO & JSON-LD metadata, and AI crawler / llms.txt readiness."
+  },
+  "servers": [
+    {
+      "url": "https://sitespec-audit-api.cllgfernando04.workers.dev",
+      "description": "SiteSpec Audit Edge Endpoint"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "warning",
+              "info"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "security",
+              "meta",
+              "ai-readiness"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "summary": "Health check",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "API is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audit/security": {
+      "get": {
+        "summary": "Audit HTTP security headers and TLS enforcement",
+        "operationId": "auditSecurity",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "Public HTTP/HTTPS URL to inspect",
+            "schema": {
+              "type": "string",
+              "format": "uri",
+              "example": "https://example.com"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Security headers audit report"
+          },
+          "400": {
+            "description": "Invalid URL parameter"
+          },
+          "401": {
+            "description": "Missing or invalid API credentials"
+          },
+          "422": {
+            "description": "Target URL blocked by SSRF policy"
+          }
+        }
+      }
+    },
+    "/v1/audit/meta": {
+      "get": {
+        "summary": "Audit technical SEO tags, OpenGraph, headings, images, and JSON-LD",
+        "operationId": "auditMeta",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "Public HTTP/HTTPS URL to inspect",
+            "schema": {
+              "type": "string",
+              "format": "uri",
+              "example": "https://example.com"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metadata and SEO audit report"
+          },
+          "400": {
+            "description": "Invalid URL parameter"
+          },
+          "401": {
+            "description": "Missing or invalid API credentials"
+          },
+          "422": {
+            "description": "Target URL blocked by SSRF policy"
+          }
+        }
+      }
+    },
+    "/v1/audit/ai-ready": {
+      "get": {
+        "summary": "Audit robots.txt AI crawler rules and /llms.txt presence",
+        "operationId": "auditAiReadiness",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "Public HTTP/HTTPS URL to inspect",
+            "schema": {
+              "type": "string",
+              "format": "uri",
+              "example": "https://example.com"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AI-readiness audit report"
+          },
+          "400": {
+            "description": "Invalid URL parameter"
+          },
+          "401": {
+            "description": "Missing or invalid API credentials"
+          },
+          "422": {
+            "description": "Target URL blocked by SSRF policy"
+          }
+        }
+      }
+    },
+    "/v1/audit/full": {
+      "get": {
+        "summary": "Run full composite audit (security + meta + AI readiness)",
+        "operationId": "auditFull",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "Public HTTP/HTTPS URL to inspect",
+            "schema": {
+              "type": "string",
+              "format": "uri",
+              "example": "https://example.com"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Composite audit report with prioritized findings"
+          },
+          "400": {
+            "description": "Invalid URL parameter"
+          },
+          "401": {
+            "description": "Missing or invalid API credentials"
+          },
+          "422": {
+            "description": "Target URL blocked by SSRF policy"
+          }
+        }
+      }
+    }
+  }
+}

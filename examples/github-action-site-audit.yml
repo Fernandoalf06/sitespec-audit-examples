@@ -1,0 +1,44 @@
+name: SiteSpec Security & AI Readiness Audit
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Every Monday at 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Public URL to audit"
+        required: true
+        default: "https://example.com"
+      min_security_score:
+        description: "Minimum security header score (0-100)"
+        required: true
+        default: "70"
+
+jobs:
+  site-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run SiteSpec Security & AI-Readiness Check
+        env:
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          RAPIDAPI_HOST: sitespec-audit.p.rapidapi.com
+          TARGET_URL: ${{ github.event.inputs.target_url || 'https://example.com' }}
+          MIN_SCORE: ${{ github.event.inputs.min_security_score || '70' }}
+        run: |
+          node -e '
+            const url = `https://${process.env.RAPIDAPI_HOST}/v1/audit/full?url=${encodeURIComponent(process.env.TARGET_URL)}`;
+            fetch(url, {
+              headers: {
+                "X-RapidAPI-Key": process.env.RAPIDAPI_KEY,
+                "X-RapidAPI-Host": process.env.RAPIDAPI_HOST
+              }
+            }).then(async (r) => {
+              if (!r.ok) { console.error("HTTP", r.status, await r.text()); process.exit(1); }
+              const d = await r.json();
+              console.log("Overall:", d.overall_score, d.overall_grade, "Scores:", d.scores);
+              if (d.scores.security < Number(process.env.MIN_SCORE)) {
+                console.error(`Security score ${d.scores.security} < ${process.env.MIN_SCORE}`);
+                process.exit(1);
+              }
+            });
+          '
